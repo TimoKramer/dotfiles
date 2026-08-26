@@ -1,0 +1,12 @@
+{
+  "id": "WZBVPNStatus",
+  "name": "WZB VPN Status",
+  "description": "Shows whether wzb tunnel is connected",
+  "version": "1.0.0",
+  "author": "you",
+  "icon": "vpn_lock",
+  "type": "widget",
+  "component": "./OpenVPN3Widget.qml",
+  "permissions": ["process"],
+  "dependencies": ["openvpn3"]
+}

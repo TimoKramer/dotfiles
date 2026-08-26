@@ -1,0 +1,9 @@
+{
+  "theme": "light",
+  "agentPushNotifEnabled": true,
+  "model": "opus",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
+}

@@ -31,7 +31,7 @@ alias repl='clj -m nrepl.cmdline --middleware "[cider.nrepl/cider-middleware]" -
 alias cljserve='clojure -Sdeps "{:deps {nasus {:mvn/version \"LATEST\"}}}" -m http.server'
 alias vim='nvim'
 alias vimf='nvim $(fzf)'
-alias stow='stow --verbose --target=${HOME}'
+alias stow='stow --verbose --verbose --target=${HOME}'
 alias find='fd --hidden --no-ignore --follow'
 alias jarcontent="jar tf"
 alias docker="podman"

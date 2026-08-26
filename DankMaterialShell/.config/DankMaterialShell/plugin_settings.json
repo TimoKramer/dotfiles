@@ -1,0 +1,8 @@
+{
+  "openvpn3Status": {
+    "enabled": false
+  },
+  "WZBVPNStatus": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,13 @@
+model = "gpt-5.5"
+commit_attribution = ""
+model_reasoning_effort = "medium"
+network_access = true
+
+[tui]
+theme = "github"
+
+[tui.model_availability_nux]
+"gpt-5.6-sol" = 4
+
+[projects."/home/kramer/projects/docker-invenio"]
+trust_level = "trusted"

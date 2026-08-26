@@ -1,11 +1,10 @@
 [user]
     name = Timo Kramer
-    signingkey = 8D18DC61069781F6
 [include]
     path = ~/.gitconfig.private
 [push]
     autoSetupRemote = true
-	default = nothing
+    default = nothing
 [pull]
     rebase = true
 [core]
@@ -23,10 +22,10 @@
 [commit]
     gpgsign = true
 [init]
-	defaultBranch = main
+    defaultBranch = main
 [credential "https://github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
+    helper = 
+    helper = !/usr/bin/gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
+    helper = 
+    helper = !/usr/bin/gh auth git-credential
