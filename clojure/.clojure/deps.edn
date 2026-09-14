@@ -46,7 +46,7 @@
               :main-opts ["-e" "((requiring-resolve 'org.corfield.dev.repl/start-repl))"]}
 
    :repl/portal {:extra-deps {nrepl/nrepl {:mvn/version "1.5.1"}
-                              cider/cider-nrepl {:mvn/version "0.58.0"}
+                              cider/cider-nrepl {:mvn/version "0.62.2"}
                               djblue/portal {:mvn/version "0.62.0"}
                               io.github.paintparty/fireworks {:mvn/version "0.18.0"}}
                  :jvm-opts ["--enable-preview" "-Djdk.attach.allowAttachSelf" "--enable-native-access=ALL-UNNAMED"]
