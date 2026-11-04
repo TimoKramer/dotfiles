@@ -3,8 +3,8 @@
 #mkdir and cd
 function mkcd() { mkdir -p "$@" && cd "$_"; }
 alias ls='ls --color'
-alias ll="eza --all --reverse --sort=modified --long --group-directories-first --header --bytes"
-alias lls="eza --all --sort=name --long --group-directories-first --header --bytes"
+alias ll="eza --all --reverse --sort=modified --long --group-directories-first --header"
+alias lls="eza --all --sort=name --long --group-directories-first --header"
 alias cat='bat'
 alias grep='rg --hidden --ignore-case --follow --smart-case --no-messages'
 alias gits='git status'
