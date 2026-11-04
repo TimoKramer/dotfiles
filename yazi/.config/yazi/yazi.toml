@@ -19,6 +19,12 @@ open = [
 office = [
   { run = 'libreoffice %s', orphan = true, for = "linux" }
 ]
+glow = [
+  { run = 'glow %s', orphan = true, for = "linux" }
+]
+extract = [
+  { run = 'ouch d -y %s', desc = "Extract here with ouch", for = "unix" },
+]
 
 [open]
 rules = [
@@ -36,4 +42,22 @@ rules = [
 
   { mime = "application/vnd.openxmlformats-officedocument.*", use = "office" },
 
+  { mime = "application/{,x-}{zip,tar,gzip,bzip2,xz,zstd,7z*,rar}", use = "extract" },
+  { url = "*.{zip,tar,tar.gz,tgz}", use = "extract" },
 ]
+
+[[plugin.prepend_previewers]]
+url = "*.md"
+run = 'piper -- CLICOLOR_FORCE=1 glow -w $w -s=light "$1"'
+
+[[plugin.prepend_previewers]]
+url = "*.csv"
+run = 'piper -- bat -p --color=always "$1"'
+
+# [[plugin.prepend_previewers]]
+# url = "*.tar*"
+# run = 'piper --format=url -- tar tf "$1"'
+#
+[[plugin.prepend_previewers]]
+mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}"
+run  = "ouch"
