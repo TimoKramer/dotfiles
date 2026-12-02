@@ -10,7 +10,7 @@ binds {
     Mod+M hotkey-overlay-title="Open Mail" { spawn "betterbird"; }
     Mod+B hotkey-overlay-title="Open Browser" { spawn "firefox"; }
     Mod+Y hotkey-overlay-title="Open Youtube" { spawn-sh "firefox -P Youtube"; }
-    Mod+N hotkey-overlay-title="Open File Manager" { spawn-sh "foot yazi"; }
+    Mod+N hotkey-overlay-title="Open File Manager" { spawn "dfiles"; }
     Mod+O hotkey-overlay-title="Open Keepass" { spawn "keepassxc"; }
     Mod+Space hotkey-overlay-title="Application Launcher" {
         spawn "dms" "ipc" "call" "spotlight" "toggle";

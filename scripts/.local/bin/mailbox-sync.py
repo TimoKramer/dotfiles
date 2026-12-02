@@ -6,6 +6,7 @@ A single process that does everything the old four units did:
   * triggers a sync periodically to pull remote changes — was the timer
   * triggers a sync on local file changes via inotifywait, debounced,
     to push local changes — was mailbox-watcher.sh
+  * triggers a sync after resuming from suspend (logind PrepareForSleep)
   * shows a tray icon reflecting the latest sync result + conflicts — was
     mailbox-sync-tray.py
 
@@ -36,15 +37,21 @@ from PIL import Image, ImageDraw, ImageFont
 HOME = Path.home()
 LOCAL_DIR = HOME / "Sync"
 REMOTE = "mailbox:Userstore"
-SYNC_INTERVAL = 120        # seconds between periodic pulls (was the timer)
+FILTERS_FILE = HOME / ".config" / "mailbox-sync" / "filters.txt"
+SYNC_INTERVAL = 600        # seconds between periodic pulls (was the timer)
 INITIAL_DELAY = 5          # first sync shortly after start
 DEBOUNCE_SECONDS = 3       # quiet period after a local change before syncing
+RESUME_DELAY = 10          # give the network a moment to come back after resume
+BACKOFF_BASE = 120         # wait after the first failed sync, doubled per failure
+BACKOFF_MAX = 3600         # cap for the failure backoff (e.g. on 429 rate limits)
 UI_REFRESH = 10            # seconds between tray refreshes ("x ago", conflicts)
 CONFLICT_GLOBS = ("*.conflict1", "*.conflict2", "*.conflict3")
 WATCH_DIRS = [LOCAL_DIR]
 # inotify events to watch (same set the old shell watcher used)
 INOTIFY_EVENTS = ("close_write", "moved_to", "moved_from", "create", "delete")
-INOTIFY_EXCLUDE = r"(\.sync\..*|~$|\.swp$|\.tmp$|4913$)"
+# keep in sync with FILTERS_FILE so excluded dirs don't trigger syncs
+INOTIFY_EXCLUDE = (r"(\.sync\..*|~$|\.swp$|\.tmp$|4913$"
+                   r"|/(\.venv|node_modules|__pycache__)(/|$))")
 # ----------------------------------------------------------------------------
 
 log = logging.getLogger("mailbox-sync")
@@ -59,6 +66,11 @@ class Syncer:
     time. Any requests that arrive while a sync is running fold into a single
     follow-up run. This replaces the old flock that guarded against the timer
     and watcher overlapping.
+
+    After a failed run, further runs are held back with an exponential backoff
+    so we don't keep hammering the server (mailbox.org answers with 429 when
+    rate-limited, and retrying every few minutes keeps the limit alive).
+    "Sync now" skips the wait.
     """
 
     def __init__(self):
@@ -66,14 +78,25 @@ class Syncer:
         self.on_change = lambda: None   # set by the tray to refresh on result
         self.last_result = "unknown"    # "ok" | "fail" | "unknown"
         self.last_time = 0.0            # epoch of last finished run
+        self._force = threading.Event()
+        self._failures = 0              # consecutive failed runs
+        self.retry_at = 0.0             # epoch before which we don't run again
 
-    def request(self):
+    def request(self, force: bool = False):
+        if force:
+            self._force.set()
         self._wake.set()
 
     def run_forever(self):
         while True:
             self._wake.wait()
+            delay = self.retry_at - time.time()
+            if delay > 0 and not self._force.is_set():
+                log.info("[backoff] next sync in %ds", delay)
+                self._force.wait(delay)
+            # Requests that came in while waiting fold into this run.
             self._wake.clear()
+            self._force.clear()
             try:
                 self._run_once()
             except Exception:
@@ -88,12 +111,15 @@ class Syncer:
         # --compare size            : compare files by size only
         # --max-delete 25           : safety net — abort if >25% would be deleted
         # --resilient               : don't give up on small transient errors
+        # --filters-file            : excludes (.venv etc.); a change to it needs
+        #                             one manual run with --resync
         cmd = [
             "rclone", "bisync", str(LOCAL_DIR), REMOTE,
             "--conflict-loser", "pathname",
             "--compare", "size",
             "--max-delete", "25",
             "--resilient",
+            "--filters-file", str(FILTERS_FILE),
             "--create-empty-src-dirs",
             "--log-level", "INFO",
         ]
@@ -108,11 +134,16 @@ class Syncer:
         self.last_time = time.time()
         if rc == 0:
             self.last_result = "ok"
+            self._failures = 0
+            self.retry_at = 0.0
             log.info("[ok] bisync fertig")
         else:
             self.last_result = "fail"
+            self._failures += 1
+            backoff = min(BACKOFF_BASE * 2 ** (self._failures - 1), BACKOFF_MAX)
+            self.retry_at = self.last_time + backoff
             # Exit 2 means the baseline state is broken — fix manually with --resync.
-            log.error("[fail] bisync exit=%s", rc)
+            log.error("[fail] bisync exit=%s, backing off %ds", rc, backoff)
         self.on_change()
 
 
@@ -157,6 +188,33 @@ def watch_loop(syncer: "Syncer", stop: threading.Event):
 
 
 watch_loop.proc = None
+
+
+def resume_loop(syncer: "Syncer"):
+    """Trigger a sync after waking from suspend.
+
+    logind emits PrepareForSleep(true) before suspending and
+    PrepareForSleep(false) after resuming; we stream those via gdbus.
+    """
+    if not shutil.which("gdbus"):
+        log.warning("gdbus not found — sync after resume disabled")
+        return
+
+    cmd = ["gdbus", "monitor", "--system",
+           "--dest", "org.freedesktop.login1",
+           "--object-path", "/org/freedesktop/login1"]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True)
+    resume_loop.proc = proc  # so quit can terminate it
+
+    for line in proc.stdout:
+        if "PrepareForSleep (false" in line:
+            log.info("[resume] woke from suspend, syncing in %ds", RESUME_DELAY)
+            timer = threading.Timer(RESUME_DELAY, syncer.request)
+            timer.daemon = True
+            timer.start()
+
+
+resume_loop.proc = None
 
 
 def find_conflicts() -> list[Path]:
@@ -257,7 +315,7 @@ def main():
         icon.update_menu()
 
     def action_sync_now(icon, item):
-        syncer.request()
+        syncer.request(force=True)
 
     def action_open_folder(icon, item):
         if LOCAL_DIR.exists():
@@ -269,8 +327,9 @@ def main():
 
     def action_quit(icon, item):
         stop.set()
-        if watch_loop.proc is not None:
-            watch_loop.proc.terminate()
+        for proc in (watch_loop.proc, resume_loop.proc):
+            if proc is not None:
+                proc.terminate()
         icon.stop()
 
     def status(text_fn):
@@ -304,6 +363,7 @@ def main():
         threading.Thread(target=syncer.run_forever, daemon=True).start()
         threading.Thread(target=periodic_loop, args=(syncer,), daemon=True).start()
         threading.Thread(target=watch_loop, args=(syncer, stop), daemon=True).start()
+        threading.Thread(target=resume_loop, args=(syncer,), daemon=True).start()
         threading.Thread(target=ui_loop, daemon=True).start()
 
     icon.run(setup)

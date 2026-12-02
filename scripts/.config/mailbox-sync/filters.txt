@@ -1,0 +1,6 @@
+# rclone filter rules for mailbox-sync (bisync --filters-file).
+# After changing this file, run one sync with --resync (bisync refuses
+# otherwise, see mailbox-sync.py).
+- **/.venv/**
+- **/node_modules/**
+- **/__pycache__/**
