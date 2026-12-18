@@ -205,15 +205,15 @@ binds {
     Mod+Shift+Equal { set-window-height "+10%"; }
 
     // === Screenshots ===
-    CTRL+SHIFT+1                        { screenshot; }
-    CTRL+SHIFT+2                        { screenshot-screen; }
-    CTRL+SHIFT+3                        { screenshot-window; }
-    XF86Launch1 { screenshot; }
-    Ctrl+XF86Launch1 { screenshot-screen; }
-    Alt+XF86Launch1 { screenshot-window; }
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    CTRL+SHIFT+1 { spawn-sh "dms screenshot --stdout | satty -f -"; }
+    CTRL+SHIFT+2 { spawn-sh "dms screenshot full --stdout | satty -f -"; }
+    CTRL+SHIFT+3 { spawn-sh "dms screenshot window --stdout | satty -f -"; }
+    XF86Launch1      { spawn-sh "dms screenshot --stdout | satty -f -"; }
+    Ctrl+XF86Launch1 { spawn-sh "dms screenshot full --stdout | satty -f -"; }
+    Alt+XF86Launch1  { spawn-sh "dms screenshot window --stdout | satty -f -"; }
+    Print      { spawn-sh "dms screenshot --stdout | satty -f -"; }
+    Ctrl+Print { spawn-sh "dms screenshot full --stdout | satty -f -"; }
+    Alt+Print  { spawn-sh "dms screenshot window --stdout | satty -f -"; }
     // === System Controls ===
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 }
