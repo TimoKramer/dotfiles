@@ -1,9 +1,43 @@
 {
-  "theme": "light",
-  "agentPushNotifEnabled": true,
-  "model": "opus",
   "attribution": {
     "commit": "",
     "pr": ""
+  },
+  "model": "opus",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "theme": "light",
+  "switchModelsOnFlag": true,
+  "agentPushNotifEnabled": true,
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: unverified — gh query not queryable here (origin is `ssh://git.wzb.eu:23/win/win-ansible.git`, an unsupported/GHE-style host not derivable as owner/repo); treat as possibly public — scope commits/pushes to this repo's own work until confirmed otherwise",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: Ansible Vault (inline vault-encrypted secrets in inventory, per README); vault password via `--ask-vault-pass` or `ANSIBLE_VAULT_PASSWORD_FILE`",
+      "**Default / protected branches**: main (default branch per repo facts); protection/rulesets not queryable here (gh check failed) — do not assume unprotected",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume ordinary developer machine with open internet",
+      "**Source control**: this repo (win-ansible) and its remote `ssh://git.wzb.eu:23/win/win-ansible.git` only — no additional orgs configured",
+      "**Trusted internal domains**: wzb.eu (host `sb.wzb.eu` contacted in-project; git remote host `git.wzb.eu`)",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: sb.wzb.eu (contacted during project usage)",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: Ansible Vault-encrypted secrets in inventory (`inventories/dev/hosts.yml` and similar), managed user account password hashes (`managed_users_accounts` entries) — share only with cleared WZB WIN-infrastructure maintainers",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any host/namespace whose name carries `prod` or `production` as a whole word/segment; WIN servers and library terminal hosts managed by this repo's playbooks are operational infrastructure — treat live host changes with care even absent a `prod` label",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (Ansible configuration for WIN servers/library terminals at WZB, this repo only)",
+      "**Trusted repo**: this git repository (win-ansible, working directory) and its remote `ssh://git.wzb.eu:23/win/win-ansible.git`; visibility unverified so treat as possibly public — only this repo's own work is safe to push there",
+      "**Org-specific CLiS**: ansible, ansible-lint, ansible-doc, ansible-galaxy, ansible-playbook, ansible-vault (routine within this repo)"
+    ]
   }
 }

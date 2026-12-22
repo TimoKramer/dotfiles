@@ -45,14 +45,14 @@
                             :git/url "https://github.com/seancorfield/dot-clojure"}}
               :main-opts ["-e" "((requiring-resolve 'org.corfield.dev.repl/start-repl))"]}
 
-   :repl/portal {:extra-deps {nrepl/nrepl {:mvn/version "1.5.1"}
-                              cider/cider-nrepl {:mvn/version "0.62.2"}
-                              djblue/portal {:mvn/version "0.62.0"}
-                              io.github.paintparty/fireworks {:mvn/version "0.18.0"}}
-                 :jvm-opts ["--enable-preview" "-Djdk.attach.allowAttachSelf" "--enable-native-access=ALL-UNNAMED"]
-                 :main-opts ["-e" "(set! *warn-on-reflection* true)"
-                             "-m" "nrepl.cmdline"
-                             "--middleware" "[cider.nrepl/cider-middleware,portal.nrepl/wrap-portal]"]}
+   :repl {:extra-deps {nrepl/nrepl {:mvn/version "1.7.0"}
+                       cider/cider-nrepl {:mvn/version "0.62.2"}
+                       djblue/portal {:mvn/version "0.67.2"}
+                       io.github.paintparty/fireworks {:mvn/version "0.18.0"}}
+          :jvm-opts ["--enable-preview" "-Djdk.attach.allowAttachSelf" "--enable-native-access=ALL-UNNAMED"]
+          :main-opts ["-e" "(set! *warn-on-reflection* true)"
+                      "-m" "nrepl.cmdline"
+                      "--middleware" "[cider.nrepl/cider-middleware,portal.nrepl/wrap-portal]"]}
    :mcp {:extra-deps {org.slf4j/slf4j-nop {:mvn/version "2.0.17"}
                       com.bhauman/clojure-mcp {:git/url "https://github.com/bhauman/clojure-mcp.git"
                                                :git/tag "v0.1.12"

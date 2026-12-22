@@ -1,0 +1,5 @@
+{:lib io.github.weavejester/cljfmt,
+ :coord
+ {:git/tag "0.16.6",
+  :git/sha "baab5008032945434cbca23ef5eda516e3ea97b0",
+  :git/url "https://github.com/weavejester/cljfmt.git"}}
